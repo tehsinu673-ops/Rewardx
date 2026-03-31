@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RewardX — Earn. Spin. Win.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #070810;
+    --bg-card: rgba(255,255,255,0.04);
+    --bg-card-hover: rgba(255,255,255,0.08);
+    --glass: rgba(255,255,255,0.05);
+    --glass-border: rgba(255,255,255,0.09);
+    --accent-blue: #4f8ef7;
+    --accent-emerald: #0fba81;
+    --accent-amber: #f7a94f;
+    --accent-rose: #f4506a;
+    --accent-purple: #9b6ef7;
+    --text-primary: #eef2ff;
+    --text-secondary: #8899bb;
+    --text-muted: #445577;
+    --radius: 22px;
+    --radius-sm: 14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg-deep);color:var(--text-primary);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;
+    background:radial-gradient(ellipse 70% 50% at 15% -5%,rgba(79,142,247,0.13) 0%,transparent 60%),
+      radial-gradient(ellipse 55% 40% at 85% 105%,rgba(15,186,129,0.1) 0%,transparent 60%),
+      radial-gradient(ellipse 40% 30% at 50% 50%,rgba(155,110,247,0.06) 0%,transparent 70%);pointer-events:none;}
+  .starfield{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) ease-in-out infinite var(--delay,0s);}
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(1);}50%{opacity:.6;transform:scale(1.3);}}
+  .app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100vh;}
+  /* AUTH */
+  .auth-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;}
+  .auth-logo{font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:800;letter-spacing:-1px;
+    background:linear-gradient(135deg,#4f8ef7,#0fba81);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    margin-bottom:6px;animation:logoFloat 3s ease-in-out infinite;}
+  @keyframes logoFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+  .auth-tagline{color:var(--text-secondary);font-size:.88rem;margin-bottom:32px;text-align:center;}
+  .auth-card{width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);
+    padding:32px 28px;backdrop-filter:blur(24px);box-shadow:0 24px 70px rgba(0,0,0,0.5);}
+  .auth-title{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:22px;}
+  .form-group{margin-bottom:16px;}
+  .form-group label{display:block;font-size:.75rem;color:var(--text-secondary);margin-bottom:7px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;}
+  .form-group input{width:100%;padding:13px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);
+    border-radius:var(--radius-sm);color:var(--text-primary);font-family:'DM Sans',sans-serif;font-size:.95rem;transition:all .2s;}
+  .form-group input:focus{outline:none;border-color:var(--accent-blue);background:rgba(79,142,247,0.07);box-shadow:0 0 0 3px rgba(79,142,247,0.13);}
+  .btn-primary{width:100%;padding:14px;border:none;border-radius:var(--radius-sm);
+    background:linear-gradient(135deg,#4f8ef7,#3060d0);color:#fff;font-family:'DM Sans',sans-serif;
+    font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 22px rgba(79,142,247,0.38);}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 30px rgba(79,142,247,0.52);}
+  .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .auth-switch{text-align:center;margin-top:18px;font-size:.87rem;color:var(--text-secondary);}
+  .auth-switch span{color:var(--accent-blue);cursor:pointer;font-weight:600;}
+  .error-msg{color:#f87171;font-size:.8rem;margin-top:5px;}
+  /* NAV */
+  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:100;
+    background:rgba(7,8,16,0.92);backdrop-filter:blur(24px);border-top:1px solid var(--glass-border);
+    display:flex;padding:8px 0 max(8px,env(safe-area-inset-bottom));}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;
+    cursor:pointer;color:var(--text-muted);transition:all .2s;}
+  .nav-item.active{color:var(--accent-blue);}
+  .nav-item svg{width:22px;height:22px;}
+  .nav-item span{font-size:.63rem;font-weight:600;letter-spacing:.4px;}
+  .nav-dot{width:4px;height:4px;border-radius:50%;background:var(--accent-blue);margin-top:2px;opacity:0;transition:opacity .2s;}
+  .nav-item.active .nav-dot{opacity:1;}
+  /* MAIN */
+  .main-content{padding:20px 16px 100px;}
+  /* HEADER */
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;padding-top:8px;}
+  .page-logo{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;letter-spacing:-0.5px;
+    background:linear-gradient(135deg,#4f8ef7,#0fba81);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .header-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4f8ef7,#9b6ef7);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;cursor:pointer;
+    border:2px solid rgba(79,142,247,0.45);transition:transform .2s;}
+  .header-avatar:hover{transform:scale(1.08);}
+  /* POINTS HERO */
+  .points-hero{background:linear-gradient(135deg,rgba(79,142,247,0.13),rgba(15,186,129,0.08));
+    border:1px solid rgba(79,142,247,0.22);border-radius:var(--radius);padding:26px 22px;
+    margin-bottom:20px;position:relative;overflow:hidden;}
+  .points-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle,rgba(79,142,247,0.13),transparent 70%);animation:heroGlow 4s ease-in-out infinite;}
+  @keyframes heroGlow{0%,100%{opacity:.6;transform:scale(1);}50%{opacity:1;transform:scale(1.15);}}
+  .points-label{font-size:.72rem;color:var(--text-secondary);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+  .points-value{font-size:3.2rem;font-weight:700;letter-spacing:-2px;line-height:1;font-family:'Syne',sans-serif;}
+  .points-value span{background:linear-gradient(135deg,#4f8ef7,#0fba81);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .points-sub{font-size:.8rem;color:var(--text-secondary);margin-top:6px;}
+  .points-pkr{font-size:1.05rem;font-weight:700;color:var(--accent-emerald);margin-top:3px;}
+  .progress-bar-wrap{margin-top:14px;}
+  .progress-label{display:flex;justify-content:space-between;font-size:.73rem;color:var(--text-muted);margin-bottom:6px;}
+  .progress-bar{height:6px;background:rgba(255,255,255,0.07);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#4f8ef7,#0fba81);transition:width .7s cubic-bezier(.34,1.36,.64,1);}
+  /* GRID CARDS */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+  .task-card{background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius);
+    padding:18px 15px;cursor:pointer;transition:all .28s cubic-bezier(.34,1.36,.64,1);position:relative;overflow:hidden;}
+  .task-card:hover{background:var(--bg-card-hover);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.3);}
+  .task-card.full{grid-column:1/-1;display:flex;align-items:center;gap:15px;}
+  .task-card-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    margin-bottom:11px;flex-shrink:0;transition:transform .2s;}
+  .task-card:hover .task-card-icon{transform:scale(1.1);}
+  .task-card.full .task-card-icon{margin-bottom:0;}
+  .ic-blue{background:rgba(79,142,247,0.14);color:#4f8ef7;}
+  .ic-emerald{background:rgba(15,186,129,0.14);color:#0fba81;}
+  .ic-amber{background:rgba(247,169,79,0.14);color:#f7a94f;}
+  .ic-rose{background:rgba(244,80,106,0.14);color:#f4506a;}
+  .ic-purple{background:rgba(155,110,247,0.14);color:#9b6ef7;}
+  .task-card-title{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:4px;}
+  .task-card-pts{font-size:.78rem;color:var(--accent-emerald);font-weight:600;}
+  .task-card-status{font-size:.7rem;color:var(--text-muted);margin-top:3px;}
+  .done-badge{position:absolute;top:10px;right:10px;background:rgba(15,186,129,0.18);color:#0fba81;
+    font-size:.62rem;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.4px;}
+  /* SECTION TITLE */
+  .section-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:13px;
+    color:var(--text-secondary);letter-spacing:.2px;}
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.78);backdrop-filter:blur(10px);
+    display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .28s;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal-sheet{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;
+    background:linear-gradient(180deg,#0f1120,#090b15);border-radius:28px 28px 0 0;
+    border:1px solid var(--glass-border);padding:26px 20px 44px;
+    transform:translateY(70px);transition:transform .35s cubic-bezier(.34,1.36,.64,1);}
+  .modal-overlay.open .modal-sheet{transform:translateY(0);}
+  .modal-handle{width:40px;height:4px;background:rgba(255,255,255,0.13);border-radius:99px;margin:0 auto 22px;}
+  .modal-title{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:5px;}
+  .modal-sub{font-size:.83rem;color:var(--text-secondary);margin-bottom:22px;}
+  .modal-close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.07);border:none;
+    color:var(--text-secondary);width:32px;height:32px;border-radius:50%;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:background .2s;}
+  .modal-close:hover{background:rgba(255,255,255,0.13);}
+  /* SPIN */
+  .wheel-wrap{position:relative;width:290px;margin:0 auto 18px;}
+  #wheelCanvas{display:block;border-radius:50%;filter:drop-shadow(0 0 20px rgba(79,142,247,0.35));}
+  .wheel-pointer{position:absolute;right:-16px;top:50%;transform:translateY(-50%);
+    width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;
+    border-right:22px solid #f7a94f;filter:drop-shadow(0 0 8px #f7a94f);}
+  .spin-btn{display:block;margin:0 auto;padding:14px 48px;border:none;border-radius:var(--radius-sm);
+    background:linear-gradient(135deg,#f7a94f,#ef4444);color:#fff;font-family:'Syne',sans-serif;
+    font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 22px rgba(247,169,79,0.42);}
+  .spin-btn:hover{transform:translateY(-1px);}
+  .spin-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+  .spin-result{text-align:center;margin-top:14px;font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--accent-amber);min-height:28px;}
+  .spins-left{text-align:center;margin-bottom:12px;font-size:.82rem;color:var(--text-secondary);}
+  .spins-left span{color:var(--accent-amber);font-weight:700;}
+  /* QUIZ */
+  .quiz-cats{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+  .quiz-cat-btn{padding:16px 18px;background:var(--bg-card);border:1px solid var(--glass-border);
+    border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:center;gap:13px;
+    transition:all .22s;color:var(--text-primary);font-family:'DM Sans',sans-serif;font-size:.93rem;font-weight:600;}
+  .quiz-cat-btn:hover:not(.done){background:var(--bg-card-hover);transform:translateX(4px);}
+  .quiz-cat-btn.done{opacity:.45;cursor:not-allowed;}
+  .qz-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+  .quiz-progress{display:flex;gap:7px;margin-bottom:18px;}
+  .quiz-progress-dot{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,0.09);transition:background .3s;}
+  .quiz-progress-dot.done{background:var(--accent-emerald);}
+  .quiz-progress-dot.active{background:var(--accent-blue);}
+  .quiz-question{font-family:'Syne',sans-serif;font-size:1.02rem;font-weight:700;margin-bottom:18px;line-height:1.5;}
+  .quiz-options{display:flex;flex-direction:column;gap:9px;}
+  .quiz-opt{padding:13px 17px;background:var(--bg-card);border:1px solid var(--glass-border);
+    border-radius:var(--radius-sm);cursor:pointer;font-family:'DM Sans',sans-serif;
+    font-size:.9rem;color:var(--text-primary);text-align:left;transition:all .18s;}
+  .quiz-opt:hover:not(:disabled){background:rgba(79,142,247,0.09);border-color:rgba(79,142,247,0.28);}
+  .quiz-opt.correct{background:rgba(15,186,129,0.14);border-color:#0fba81;color:#0fba81;}
+  .quiz-opt.wrong{background:rgba(244,80,106,0.11);border-color:#f4506a;color:#f4506a;}
+  .quiz-opt:disabled{cursor:not-allowed;}
+  .quiz-feedback{text-align:center;padding:11px;border-radius:var(--radius-sm);margin-top:11px;font-weight:700;font-size:.9rem;}
+  .quiz-feedback.correct{background:rgba(15,186,129,0.09);color:#0fba81;}
+  .quiz-feedback.wrong{background:rgba(244,80,106,0.09);color:#f4506a;}
+  .btn-next{width:100%;margin-top:13px;padding:13px;border:none;border-radius:var(--radius-sm);
+    background:linear-gradient(135deg,#4f8ef7,#2c60d0);color:#fff;font-family:'Syne',sans-serif;
+    font-size:.93rem;font-weight:700;cursor:pointer;transition:all .2s;display:none;}
+  .btn-next.show{display:block;}
+  /* WITHDRAWAL */
+  .withdraw-info{background:rgba(247,169,79,0.07);border:1px solid rgba(247,169,79,0.18);border-radius:var(--radius-sm);padding:13px 15px;margin-bottom:18px;}
+  .withdraw-info p{font-size:.8rem;color:#fbbf24;line-height:1.6;}
+  .method-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+  .method-btn{padding:15px 10px;background:var(--bg-card);border:2px solid var(--glass-border);
+    border-radius:var(--radius-sm);cursor:pointer;text-align:center;transition:all .2s;font-family:'DM Sans',sans-serif;}
+  .method-btn.active{border-color:var(--accent-blue);background:rgba(79,142,247,0.08);}
+  .method-btn .m-name{font-size:.88rem;font-weight:700;color:var(--text-primary);}
+  .method-btn .m-sub{font-size:.7rem;color:var(--text-muted);margin-top:2px;}
+  .withdraw-calc{background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:15px;margin-bottom:18px;}
+  .calc-row{display:flex;justify-content:space-between;font-size:.83rem;padding:5px 0;}
+  .calc-row.total{font-weight:700;font-size:.93rem;color:var(--accent-emerald);border-top:1px solid var(--glass-border);margin-top:6px;padding-top:11px;}
+  /* REFERRAL */
+  .ref-code-box{background:rgba(155,110,247,0.09);border:1px solid rgba(155,110,247,0.25);
+    border-radius:var(--radius-sm);padding:20px;text-align:center;margin-bottom:18px;}
+  .ref-code{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:5px;color:#b48af7;}
+  .ref-copy-btn{margin-top:11px;padding:9px 24px;border:1px solid rgba(155,110,247,0.4);
+    border-radius:99px;background:transparent;color:#b48af7;font-family:'DM Sans',sans-serif;
+    font-size:.83rem;font-weight:600;cursor:pointer;transition:all .2s;}
+  .ref-copy-btn:hover{background:rgba(155,110,247,0.14);}
+  .ref-stat{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--glass-border);font-size:.86rem;}
+  /* PROFILE */
+  .profile-avatar-big{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#4f8ef7,#9b6ef7);
+    display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;
+    font-size:1.8rem;font-weight:800;margin:0 auto 11px;border:3px solid rgba(79,142,247,0.4);}
+  .profile-name{text-align:center;font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;}
+  .profile-email{text-align:center;font-size:.8rem;color:var(--text-muted);margin-bottom:22px;}
+  .profile-stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:22px;}
+  .profile-stat{background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:13px 9px;text-align:center;}
+  .profile-stat .val{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;}
+  .profile-stat .lbl{font-size:.65rem;color:var(--text-muted);margin-top:3px;text-transform:uppercase;letter-spacing:.5px;}
+  .profile-menu-item{display:flex;align-items:center;gap:13px;padding:15px;background:var(--bg-card);
+    border:1px solid var(--glass-border);border-radius:var(--radius-sm);margin-bottom:9px;cursor:pointer;transition:all .2s;}
+  .profile-menu-item:hover{background:var(--bg-card-hover);}
+  .profile-menu-item svg{color:var(--text-secondary);width:20px;height:20px;}
+  .profile-menu-item .pm-text{font-size:.88rem;font-weight:500;}
+  .btn-logout{width:100%;padding:13px;border:1px solid rgba(244,80,106,0.28);border-radius:var(--radius-sm);
+    background:rgba(244,80,106,0.09);color:#f87171;font-family:'DM Sans',sans-serif;font-size:.93rem;
+    font-weight:600;cursor:pointer;transition:all .2s;margin-top:8px;}
+  .btn-logout:hover{background:rgba(244,80,106,0.17);}
+  /* TOAST */
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);max-width:440px;
+    width:calc(100% - 32px);z-index:500;background:rgba(15,186,129,0.13);border:1px solid rgba(15,186,129,0.3);
+    backdrop-filter:blur(22px);border-radius:var(--radius-sm);padding:13px 17px;display:flex;
+    align-items:center;gap:9px;font-size:.87rem;font-weight:600;color:#34d399;
+    opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.34,1.36,.64,1);}
+  .toast.error{background:rgba(244,80,106,0.11);border-color:rgba(244,80,106,0.28);color:#f87171;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  /* DAILY BONUS */
+  .bonus-claim-btn{width:100%;padding:15px;border:none;border-radius:var(--radius-sm);
+    background:linear-gradient(135deg,#0fba81,#059669);color:#fff;font-family:'Syne',sans-serif;
+    font-size:1rem;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 4px 22px rgba(15,186,129,0.35);}
+  .bonus-claim-btn:hover{transform:translateY(-1px);}
+  .bonus-claim-btn:disabled{background:rgba(255,255,255,0.07);color:var(--text-muted);box-shadow:none;cursor:not-allowed;transform:none;}
+  .bonus-points-big{text-align:center;margin:18px 0;}
+  .bonus-points-big .num{font-family:'Syne',sans-serif;font-size:4.2rem;font-weight:800;
+    background:linear-gradient(135deg,#0fba81,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    animation:numPulse 2s ease-in-out infinite;}
+  @keyframes numPulse{0%,100%{filter:drop-shadow(0 0 0px #0fba81);}50%{filter:drop-shadow(0 0 12px #0fba81);}}
+  .bonus-points-big .pts{font-size:1rem;color:var(--text-secondary);}
+  .bonus-timer{text-align:center;font-size:.8rem;color:var(--text-muted);margin-top:11px;}
+  .bonus-timer span{color:var(--accent-blue);font-weight:700;}
+  /* SOCIAL */
+  .social-steps{display:flex;flex-direction:column;gap:11px;margin-bottom:22px;}
+  .social-step{display:flex;align-items:center;gap:13px;padding:14px;background:var(--bg-card);
+    border:1px solid var(--glass-border);border-radius:var(--radius-sm);}
+  .step-num{width:28px;height:28px;border-radius:50%;background:rgba(79,142,247,0.18);color:#4f8ef7;
+    display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0;}
+  .step-text{font-size:.86rem;color:var(--text-secondary);}
+  .btn-whatsapp{width:100%;padding:14px;border:none;border-radius:var(--radius-sm);
+    background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-family:'Syne',sans-serif;
+    font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;margin-bottom:11px;
+    display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-whatsapp:hover{transform:translateY(-1px);}
+  /* REWARD */
+  .reward-hero{background:linear-gradient(135deg,rgba(247,169,79,0.15),rgba(155,110,247,0.1));
+    border:1px solid rgba(247,169,79,0.3);border-radius:var(--radius);padding:24px 20px;margin-bottom:18px;text-align:center;}
+  .reward-countdown{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;
+    background:linear-gradient(135deg,#f7a94f,#9b6ef7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px;}
+  .reward-step{display:flex;align-items:flex-start;gap:13px;padding:14px;background:var(--bg-card);
+    border:1px solid var(--glass-border);border-radius:var(--radius-sm);margin-bottom:10px;}
+  .reward-step-num{width:30px;height:30px;border-radius:50%;background:rgba(247,169,79,0.18);color:#f7a94f;
+    display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:800;flex-shrink:0;margin-top:1px;}
+  .reward-step-body{flex:1;}
+  .reward-step-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+  .reward-step-desc{font-size:.78rem;color:var(--text-muted);line-height:1.5;}
+  .btn-reward{width:100%;padding:15px;border:none;border-radius:var(--radius-sm);
+    background:linear-gradient(135deg,#f7a94f,#9b6ef7);color:#fff;font-family:'Syne',sans-serif;
+    font-size:1rem;font-weight:800;cursor:pointer;transition:all .2s;margin-bottom:10px;
+    box-shadow:0 4px 22px rgba(247,169,79,0.35);}
+  .btn-reward:hover{transform:translateY(-1px);}
+  .btn-reward:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+  .reward-status-box{background:rgba(155,110,247,0.09);border:1px solid rgba(155,110,247,0.25);
+    border-radius:var(--radius-sm);padding:16px;text-align:center;margin-top:14px;}
+  /* PAGES */
+  .page{display:none;animation:fadeUp .32s ease;}
+  .page.active{display:block;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.09);border-radius:99px;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+  .confetti-piece{position:fixed;width:8px;height:8px;top:-10px;border-radius:2px;animation:confettiFall 2.5s ease-in forwards;z-index:9999;pointer-events:none;}
+  .shimmer-line{height:4px;border-radius:99px;margin-top:8px;background:linear-gradient(90deg,transparent,rgba(79,142,247,0.4),transparent);background-size:200% 100%;animation:shimmer 2.5s infinite;}
+  @keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+  .reset-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(79,142,247,0.12);
+    border:1px solid rgba(79,142,247,0.25);border-radius:99px;padding:4px 11px;
+    font-size:.7rem;font-weight:700;color:var(--accent-blue);letter-spacing:.3px;}
+  .spin-count-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(247,169,79,0.15);
+    border:1px solid rgba(247,169,79,0.3);border-radius:99px;padding:4px 12px;font-size:.75rem;font-weight:700;color:var(--accent-amber);margin-top:8px;}
+  /* Loading */
+  .loading-spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-radius:50%;border-top-color:#fff;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media(min-width:481px){.app{box-shadow:0 0 100px rgba(0,0,0,0.7);}}
+</style>
+</head>
+<body>
+<div class="starfield" id="starfield"></div>
+<div class="app" id="app">
+
+<!-- AUTH -->
+<div id="authScreen">
+  <div id="loginPage" class="auth-wrap">
+    <div class="auth-logo">⚡ RewardX</div>
+    <div class="auth-tagline">Earn points. Spin the wheel. Cash out in PKR.</div>
+    <div class="auth-card">
+      <div class="auth-title">Welcome Back 👋</div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••">
+        <div class="error-msg" id="loginErr"></div>
+      </div>
+      <button class="btn-primary" id="loginBtn" onclick="doLogin()">Sign In</button>
+      <div class="auth-switch">Don't have an account? <span onclick="showRegister()">Register Free</span></div>
+    </div>
+  </div>
+
+  <div id="registerPage" class="auth-wrap" style="display:none">
+    <div class="auth-logo">⚡ RewardX</div>
+    <div class="auth-tagline">Join thousands earning daily rewards</div>
+    <div class="auth-card">
+      <div class="auth-title">Create Account 🚀</div>
+      <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="Ali Hassan"></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="regPass" placeholder="Min 6 characters"></div>
+      <div class="form-group"><label>Referral Code (Optional)</label><input type="text" id="regRef" placeholder="e.g. ALI1234" style="text-transform:uppercase"></div>
+      <div class="error-msg" id="regErr"></div>
+      <button class="btn-primary" id="regBtn" onclick="doRegister()">Create Account</button>
+      <div class="auth-switch">Already have an account? <span onclick="showLogin()">Sign In</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
+  <!-- HOME -->
+  <div id="homePage" class="page active">
+    <div class="main-content">
+      <div class="page-header">
+        <div class="page-logo">⚡ RewardX</div>
+        <div class="header-avatar" id="headerAvatar" onclick="goTo('profile')">U</div>
+      </div>
+      <div class="points-hero">
+        <div class="points-label">💰 Total Balance</div>
+        <div class="points-value"><span id="heroPoints">0</span> <span style="font-size:1.2rem;color:var(--text-secondary)">pts</span></div>
+        <div class="points-pkr" id="heroPKR">= PKR 0.00</div>
+        <div class="points-sub">Minimum withdrawal: <b>3,000 pts</b></div>
+        <div class="reset-badge" style="margin-top:10px">🔄 Resets daily at midnight</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-label">
+            <span id="progressLbl">0 / 3,000 pts</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="section-title">🎯 Earn Points</div>
+      <div class="grid-2">
+        <div class="task-card" onclick="openModal('bonusModal')">
+          <div class="task-card-icon ic-emerald">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="task-card-title">Daily Bonus</div>
+          <div class="task-card-pts">+10 Points</div>
+          <div class="task-card-status" id="bonusStatus">Resets at midnight</div>
+          <div class="done-badge" id="bonusDone" style="display:none">✓ Done</div>
+          <div class="shimmer-line"></div>
+        </div>
+        <div class="task-card" onclick="openModal('spinModal')">
+          <div class="task-card-icon ic-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 12 8 6"/></svg>
+          </div>
+          <div class="task-card-title">Spin Wheel</div>
+          <div class="task-card-pts">Up to +50 pts</div>
+          <div class="task-card-status" id="spinStatus">5 spins/day!</div>
+          <div class="spin-count-badge" id="spinCountHome" style="position:absolute;bottom:8px;right:8px;margin:0;font-size:.65rem;padding:2px 8px">5 left</div>
+          <div class="shimmer-line"></div>
+        </div>
+        <div class="task-card" onclick="openModal('quizModal')">
+          <div class="task-card-icon ic-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="12" r="10"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="task-card-title">Quiz Zone</div>
+          <div class="task-card-pts">+40 pts/category</div>
+          <div class="task-card-status">3 categories daily</div>
+          <div class="shimmer-line"></div>
+        </div>
+        <div class="task-card" onclick="openModal('socialModal')">
+          <div class="task-card-icon" style="background:rgba(37,211,102,0.11);color:#25d366;margin-bottom:11px">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          </div>
+          <div class="task-card-title">WhatsApp</div>
+          <div class="task-card-pts">+10 Points</div>
+          <div class="task-card-status">One-time bonus</div>
+          <div class="done-badge" id="socialDone" style="display:none">✓ Done</div>
+        </div>
+        <div class="task-card full" onclick="openModal('referralModal')">
+          <div class="task-card-icon ic-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <div class="task-card-title">Referral Program</div>
+            <div class="task-card-pts">+30 pts per referral</div>
+            <div class="task-card-status">Share code → Earn when they join</div>
+          </div>
+        </div>
+        <div class="task-card full" onclick="goTo('reward')">
+          <div class="task-card-icon ic-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <div>
+            <div class="task-card-title">24-Hour Reward Task</div>
+            <div class="task-card-pts">+1,000 Points</div>
+            <div class="task-card-status">Stay online 24hrs → Auto reward</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-title">💳 Cash Out</div>
+      <div class="task-card full" onclick="openModal('withdrawModal')" style="margin-bottom:12px">
+        <div class="task-card-icon ic-rose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <div>
+          <div class="task-card-title">Withdraw Earnings</div>
+          <div class="task-card-pts">EasyPaisa · JazzCash</div>
+          <div class="task-card-status">Min 3,000 pts · 100 pts/3k fee</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASKS PAGE -->
+  <div id="tasksPage" class="page">
+    <div class="main-content">
+      <div class="page-header"><div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800">Daily Tasks</div></div>
+      <div class="section-title">Complete all tasks to maximize earnings</div>
+      <div id="tasksListView"></div>
+    </div>
+  </div>
+
+  <!-- WALLET PAGE -->
+  <div id="walletPage" class="page">
+    <div class="main-content">
+      <div class="page-header"><div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800">Wallet</div></div>
+      <div class="points-hero">
+        <div class="points-label">💰 Available Balance</div>
+        <div class="points-value"><span id="walletPoints">0</span></div>
+        <div class="points-pkr" id="walletPKR">= PKR 0.00</div>
+      </div>
+      <div class="section-title">💸 Withdrawal Requests</div>
+      <div id="withdrawList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px"></div>
+      <div class="section-title">📋 Transaction History</div>
+      <div id="txList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div id="profilePage" class="page">
+    <div class="main-content">
+      <div class="page-header"><div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800">My Profile</div></div>
+      <div class="profile-avatar-big" id="profileAvatar">U</div>
+      <div class="profile-name" id="profileName">User</div>
+      <div class="profile-email" id="profileEmail"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5520263027153038343c397b363a38">[email&#160;protected]</a></div>
+      <div class="profile-stat-grid">
+        <div class="profile-stat"><div class="val" id="statPts">0</div><div class="lbl">Points</div></div>
+        <div class="profile-stat"><div class="val" id="statPKR">0</div><div class="lbl">PKR Earned</div></div>
+        <div class="profile-stat"><div class="val" id="statRefs">0</div><div class="lbl">Referrals</div></div>
+      </div>
+      <div class="profile-menu-item" onclick="openModal('referralModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="pm-text">My Referral Code</span>
+      </div>
+      <div class="profile-menu-item" onclick="openModal('withdrawModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span class="pm-text">Withdrawal History</span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">⬅ Sign Out</button>
+    </div>
+  </div>
+
+  <!-- REWARD PAGE -->
+  <div id="rewardPage" class="page">
+    <div class="main-content">
+      <div class="page-header">
+        <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800">⭐ Reward Task</div>
+      </div>
+      <div class="reward-hero">
+        <div style="font-size:2.5rem;margin-bottom:8px">🎁</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;margin-bottom:4px">1,000 Points Reward</div>
+        <div style="font-size:.82rem;color:var(--text-secondary)">Complete all steps — Admin will verify your screenshot & add points.</div>
+      </div>
+      <div class="section-title">How to earn 1,000 Points</div>
+      <div class="reward-step"><div class="reward-step-num">1</div><div class="reward-step-body"><div class="reward-step-title">Click the link & create account</div><div class="reward-step-desc">Open the partner website and register a new account.</div></div></div>
+      <div class="reward-step"><div class="reward-step-num">2</div><div class="reward-step-body"><div class="reward-step-title">Attach your WhatsApp</div><div class="reward-step-desc">Connect your WhatsApp number. <b style="color:#f7a94f">Without WhatsApp, reward will NOT be given.</b></div></div></div>
+      <div class="reward-step"><div class="reward-step-num">3</div><div class="reward-step-body"><div class="reward-step-title">Stay online 24 hours</div><div class="reward-step-desc">Keep WhatsApp attached and stay active for 24 hours.</div></div></div>
+      <div class="reward-step"><div class="reward-step-num">4</div><div class="reward-step-body"><div class="reward-step-title">Upload WhatsApp screenshot</div><div class="reward-step-desc">After 24 hours, upload screenshot showing WhatsApp is attached.</div></div></div>
+      <div class="reward-step"><div class="reward-step-num">5</div><div class="reward-step-body"><div class="reward-step-title">Admin approves → Points added</div><div class="reward-step-desc">Admin reviews screenshot. If verified, 1,000 points are added.</div></div></div>
+      <div id="rewardTaskArea" style="margin-top:20px"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="goTo('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span><div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" id="nav-tasks" onclick="goTo('tasks')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Tasks</span><div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" id="nav-reward" onclick="goTo('reward')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span>Reward</span><div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" id="nav-wallet" onclick="goTo('wallet')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Wallet</span><div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="goTo('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span><div class="nav-dot"></div>
+    </div>
+  </nav>
+</div>
+
+<!-- MODALS -->
+<!-- DAILY BONUS -->
+<div class="modal-overlay" id="bonusModal">
+  <div class="modal-sheet" style="position:relative">
+    <button class="modal-close" onclick="closeModal('bonusModal')">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title">Daily Bonus ⏰</div>
+    <div class="modal-sub">Claim your free 10 points every day — resets at midnight!</div>
+    <div class="bonus-points-big"><div class="num">+10</div><div class="pts">Points</div></div>
+    <button class="bonus-claim-btn" id="bonusClaimBtn" onclick="claimBonus()">Claim Daily Bonus</button>
+    <div class="bonus-timer" id="bonusTimerTxt"></div>
+  </div>
+</div>
+
+<!-- SPIN WHEEL -->
+<div class="modal-overlay" id="spinModal">
+  <div class="modal-sheet" style="position:relative">
+    <button class="modal-close" onclick="closeModal('spinModal')">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title">Spin Wheel 🎡</div>
+    <div class="modal-sub">Spin daily to win points!</div>
+    <div class="spins-left">Spins remaining today: <span id="spinsLeftTxt">5</span></div>
+    <div class="wheel-wrap">
+      <canvas id="wheelCanvas" width="290" height="290"></canvas>
+      <div class="wheel-pointer"></div>
+    </div>
+    <button class="spin-btn" id="spinBtn" onclick="doSpin()">🎰 Spin!</button>
+    <div class="spin-result" id="spinResult"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="modal-overlay" id="quizModal">
+  <div class="modal-sheet" style="position:relative">
+    <button class="modal-close" onclick="closeModal('quizModal')">✕</button>
+    <div class="modal-handle"></div>
+    <div id="quizCatView">
+      <div class="modal-title">Quiz Zone 🧠</div>
+      <div class="modal-sub">Complete ALL 3 categories to claim your reward!</div>
+      <div class="quiz-cats" id="quizCatsList"></div>
+      <div id="quizClaimArea" style="display:none"></div>
+    </div>
+    <div id="quizPlayView" style="display:none">
+      <div class="modal-title" id="quizPlayTitle">Quiz</div>
+      <div class="quiz-progress" id="quizProgressBar"></div>
+      <div class="quiz-question" id="quizQuestion"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback" style="display:none"></div>
+      <button class="btn-next" id="quizNextBtn" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOCIAL -->
+<div class="modal-overlay" id="socialModal">
+  <div class="modal-sheet" style="position:relative">
+    <button class="modal-close" onclick="closeModal('socialModal')">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title">WhatsApp Bonus 💬</div>
+    <div class="modal-sub">Join our channel and earn 10 one-time points!</div>
+    <div class="social-steps">
+      <div class="social-step"><div class="step-num">1</div><div class="step-text">Click below to open our WhatsApp channel</div></div>
+      <div class="social-step"><div class="step-num">2</div><div class="step-text">Join / Follow the channel</div></div>
+      <div class="social-step"><div class="step-num">3</div><div class="step-text">Come back and claim your 10 points!</div></div>
+    </div>
+    <button class="btn-whatsapp" id="waJoinBtn" onclick="joinWhatsApp()">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+      Open WhatsApp Channel
+    </button>
+    <button class="bonus-claim-btn" id="waClaimBtn" style="display:none" onclick="claimSocial()">Claim 10 Points</button>
+    <div id="waDoneMsg" style="display:none;text-align:center;padding:12px;color:#0fba81;font-weight:700">✓ Already Claimed</div>
+  </div>
+</div>
+
+<!-- REFERRAL -->
+<div class="modal-overlay" id="referralModal">
+  <div class="modal-sheet" style="position:relative">
+    <button class="modal-close" onclick="closeModal('referralModal')">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title">Referral Program 👥</div>
+    <div class="modal-sub">Earn 30 points for each friend who joins.</div>
+    <div class="ref-code-box">
+      <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:7px;letter-spacing:.8px">YOUR REFERRAL CODE</div>
+      <div class="ref-code" id="refCodeDisplay">----</div>
+      <button class="ref-copy-btn" onclick="copyRefCode()">📋 Copy Code</button>
+    </div>
+    <div class="ref-stat"><span>Total Referrals</span><span id="refTotal" style="font-weight:700">0</span></div>
+    <div class="ref-stat"><span>Points Earned</span><span id="refPts" style="font-weight:700;color:var(--accent-emerald)">0</span></div>
+    <div class="ref-stat" style="border:none"><span>Pending</span><span id="refPending" style="font-weight:700;color:var(--accent-amber)">0</span></div>
+  </div>
+</div>
+
+<!-- WITHDRAWAL -->
+<div class="modal-overlay" id="withdrawModal">
+  <div class="modal-sheet" style="position:relative">
+    <button class="modal-close" onclick="closeModal('withdrawModal')">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title">Withdraw Earnings 💸</div>
+    <div class="modal-sub">Convert your points to real PKR!</div>
+    <div class="withdraw-info"><p>⚠️ Minimum: <b>3,000 pts</b> · Fee: <b>100 pts</b> per 3,000 · Rate: <b>100 pts = PKR 10</b></p></div>
+    <div class="section-title">Select Method</div>
+    <div class="method-btns">
+      <div class="method-btn active" id="ep-btn" onclick="selectMethod('easypaisa')"><div class="m-name">💚 EasyPaisa</div><div class="m-sub">Instant transfer</div></div>
+      <div class="method-btn" id="jc-btn" onclick="selectMethod('jazzcash')"><div class="m-name">🔴 JazzCash</div><div class="m-sub">Instant transfer</div></div>
+    </div>
+    <div class="form-group"><label>Mobile Number</label><input type="tel" id="withdrawNum" placeholder="03XX-XXXXXXX"></div>
+    <div class="form-group"><label>Points to Withdraw (min 3,000)</label><input type="number" id="withdrawAmt" placeholder="3000" min="3000" step="3000" oninput="calcWithdraw()"></div>
+    <div class="withdraw-calc">
+      <div class="calc-row"><span>Points</span><span id="calcPts">—</span></div>
+      <div class="calc-row"><span>Service Fee</span><span id="calcFee" style="color:#f87171">—</span></div>
+      <div class="calc-row"><span>PKR Value (after fee)</span><span id="calcPKR">—</span></div>
+      <div class="calc-row total"><span>You Receive</span><span id="calcReceive">—</span></div>
+    </div>
+    <button class="btn-primary" onclick="doWithdraw()">Request Withdrawal</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastIcon">✓</span><span id="toastMsg">Done!</span></div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, get, update, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// ════ FIREBASE CONFIG ════
+const firebaseConfig = {
+  apiKey: "AIzaSyApLZky5s4YyZ3OKPONrySZJatyFOIE4wQ",
+  authDomain: "myapp-7414e.firebaseapp.com",
+  projectId: "myapp-7414e",
+  storageBucket: "myapp-7414e.firebasestorage.app",
+  messagingSenderId: "993596123573",
+  appId: "1:993596123573:web:93e6cf893eb457e06151fc",
+  measurementId: "G-W0SN23EPPM",
+  databaseURL: "https://myapp-7414e-default-rtdb.firebaseio.com"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+
+// ════ STARFIELD ════
+(function(){
+  const sf = document.getElementById('starfield');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div'); s.className='star';
+    const size=Math.random()*2.5+0.5;
+    s.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*4+2).toFixed(1)}s;--delay:-${(Math.random()*4).toFixed(1)}s;`;
+    sf.appendChild(s);
+  }
+})();
+
+// ════ HELPERS ════
+let currentUserData = null;
+let currentUserId = null;
+
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;}
+function generateRefCode(name){return name.substring(0,3).toUpperCase()+Math.floor(Math.random()*9000+1000);}
+function pointsToPKR(pts){return((pts/100)*10).toFixed(2);}
+
+// Save user data to Firebase
+async function saveUserData(data){
+  if(!currentUserId) return;
+  await update(ref(db, 'users/'+currentUserId), data);
+}
+
+// ════ AUTH ════
+window.showRegister = function(){document.getElementById('loginPage').style.display='none';document.getElementById('registerPage').style.display='flex';}
+window.showLogin = function(){document.getElementById('registerPage').style.display='none';document.getElementById('loginPage').style.display='flex';}
+
+window.doLogin = async function(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginErr');
+  const btn=document.getElementById('loginBtn');
+  if(!email||!pass){err.textContent='Please fill all fields.';return;}
+  btn.innerHTML='<span class="loading-spinner"></span>Signing in...';btn.disabled=true;
+  try{
+    await signInWithEmailAndPassword(auth, email, pass);
+    err.textContent='';
+  }catch(e){
+    const ec={'auth/wrong-password':'Wrong password!','auth/user-not-found':'Email not registered!','auth/invalid-credential':'Wrong email or password!','auth/invalid-email':'Invalid email!','auth/too-many-requests':'Too many attempts, wait a moment.','auth/network-request-failed':'No internet connection!'}; err.textContent=ec[e.code]||e.message;
+    btn.innerHTML='Sign In';btn.disabled=false;
+  }
+}
+
+window.doRegister = async function(){
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const refInput=document.getElementById('regRef').value.trim().toUpperCase();
+  const err=document.getElementById('regErr');
+  const btn=document.getElementById('regBtn');
+  if(!name||!email||!pass){err.textContent='All fields required.';return;}
+  if(pass.length<6){err.textContent='Password min 6 characters.';return;}
+  btn.innerHTML='<span class="loading-spinner"></span>Creating...';btn.disabled=true;
+  try{
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const uid = cred.user.uid;
+    const refCode = generateRefCode(name);
+    const userData = {
+      name, email, points:0, refCode, refs:[], refBy:null, socialDone:false,
+      txs:[], dailyBonus:null, spinsUsed:0, spinsDate:null, quizDone:{},
+      rewardTask:{phase:'start'}, createdAt: new Date().toISOString()
+    };
+    // Check referral
+    if(refInput){
+      const snap = await get(ref(db,'users'));
+      if(snap.exists()){
+        const allUsers = snap.val();
+        for(const[uid2, uData] of Object.entries(allUsers)){
+          if(uData.refCode===refInput && uid2!==uid){
+            userData.refBy = uid2;
+            // Add this user to referrer's refs
+            const referrerRefs = uData.refs || [];
+            referrerRefs.push({uid, email, name, active:false});
+            await update(ref(db,'users/'+uid2), {refs: referrerRefs});
+            break;
+          }
+        }
+      }
+    }
+    await set(ref(db,'users/'+uid), userData);
+    err.textContent='';
+  }catch(e){
+    const ec={'auth/email-already-in-use':'Email already registered! Please login.','auth/weak-password':'Password too weak, use 6+ characters.','auth/invalid-email':'Invalid email format!','auth/network-request-failed':'No internet connection!'}; err.textContent=ec[e.code]||e.message;
+    btn.innerHTML='Create Account';btn.disabled=false;
+  }
+}
+
+window.doLogout = async function(){
+  await signOut(auth);
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('authScreen').style.display='block';
+  showLogin();
+  currentUserData=null; currentUserId=null;
+}
+
+// Auth state observer
+onAuthStateChanged(auth, async (user) => {
+  if(user){
+    currentUserId = user.uid;
+    // App settings load karo (reward link + wa link)
+    await loadAppSettings();
+    // Listen to realtime updates
+    onValue(ref(db,'users/'+user.uid), (snap) => {
+      if(snap.exists()){
+        currentUserData = snap.val();
+        document.getElementById('authScreen').style.display='none';
+        document.getElementById('mainApp').style.display='block';
+        updateUI();
+        initWheelCanvas();
+        startTimer();
+      }
+    });
+    // ══ Withdrawal realtime listener ══
+    // Firebase 'withdrawals' seedha sun - jab admin status change kare update ho
+    onValue(ref(db,'withdrawals'), (snap)=>{
+      const allW = snap.exists() ? snap.val() : {};
+      // Sirf is user ki withdrawals filter karo
+      const myWithdrawals = Object.entries(allW)
+        .filter(([,w])=>w.uid===user.uid)
+        .sort((a,b)=> (b[1].date||'').localeCompare(a[1].date||''));
+      updateWithdrawList(myWithdrawals);
+      // Agar koi pending tha aur ab approved ho gaya - notify karo
+      if(currentUserData && currentUserData.txs){
+        let gotApproved=false;
+        const updatedTxs = currentUserData.txs.map(t=>{
+          if(t.type==='withdraw' && t.status==='pending' && t.wid && allW[t.wid]){
+            if(allW[t.wid].status==='approved'){
+              gotApproved=true;
+              return {...t, status:'complete'};
+            }
+          }
+          return t;
+        });
+        if(gotApproved){
+          saveUserData({txs:updatedTxs});
+          showToast('✅ Withdrawal approved & completed!');
+          launchConfetti();
+        }
+      }
+    });
+  } else {
+    document.getElementById('mainApp').style.display='none';
+    document.getElementById('authScreen').style.display='block';
+    document.getElementById('loginBtn').innerHTML='Sign In';
+    document.getElementById('loginBtn').disabled=false;
+  }
+});
+
+// ════ ADD POINTS ════
+async function addPoints(pts, desc){
+  if(!currentUserData) return;
+  const u = currentUserData;
+  const newPts = (u.points||0) + pts;
+  const txs = u.txs || [];
+  txs.unshift({pts, desc, date: new Date().toLocaleDateString('en-PK'), type:'earn'});
+  if(txs.length>50) txs.splice(50);
+  await saveUserData({points: newPts, txs});
+}
+
+// ════ TIMER ════
+let timerInterval;
+function startTimer(){clearInterval(timerInterval);updateBonusTimer();timerInterval=setInterval(updateBonusTimer,1000);}
+function updateBonusTimer(){
+  const now=new Date();const midnight=new Date(now);midnight.setHours(24,0,0,0);
+  const diff=midnight-now;
+  const h=String(Math.floor(diff/3600000)).padStart(2,'0');
+  const m=String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+  const s=String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+  const txt=document.getElementById('bonusTimerTxt');if(!txt)return;
+  const u=currentUserData;if(!u)return;
+  if(u.dailyBonus===todayKey()) txt.innerHTML=`Next bonus in: <span>${h}:${m}:${s}</span>`;
+  else txt.innerHTML='<span>Ready to claim now! 🎉</span>';
+}
+
+// ════ SPINS ════
+const MAX_SPINS=5;
+function getSpinsLeft(){
+  const u=currentUserData;if(!u)return MAX_SPINS;
+  if(u.spinsDate!==todayKey()) return MAX_SPINS;
+  return Math.max(0,MAX_SPINS-(u.spinsUsed||0));
+}
+async function useOneSpin(){
+  const u=currentUserData;
+  const today=todayKey();
+  const spinsDate = u.spinsDate===today ? u.spinsDate : today;
+  const spinsUsed = u.spinsDate===today ? (u.spinsUsed||0)+1 : 1;
+  await saveUserData({spinsDate, spinsUsed});
+}
+
+// ════ UI UPDATES ════
+function updateUI(){
+  const u=currentUserData;if(!u)return;
+  animateNumber('heroPoints',u.points||0);
+  document.getElementById('heroPKR').textContent=`= PKR ${pointsToPKR(u.points||0)}`;
+  animateNumber('walletPoints',u.points||0);
+  document.getElementById('walletPKR').textContent=`= PKR ${pointsToPKR(u.points||0)}`;
+  const pct=Math.min(((u.points||0)/3000)*100,100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressLbl').textContent=`${(u.points||0).toLocaleString()} / 3,000 pts`;
+  document.getElementById('progressPct').textContent=Math.floor(pct)+'%';
+  const init=u.name?u.name[0].toUpperCase():'U';
+  document.getElementById('headerAvatar').textContent=init;
+  document.getElementById('profileAvatar').textContent=init;
+  document.getElementById('profileName').textContent=u.name||'User';
+  document.getElementById('profileEmail').textContent=u.email||'';
+  document.getElementById('statPts').textContent=(u.points||0).toLocaleString();
+  document.getElementById('statPKR').textContent='PKR '+pointsToPKR(u.points||0);
+  const doneRefs=(u.refs||[]).filter(r=>r.active).length;
+  document.getElementById('statRefs').textContent=doneRefs;
+  // Bonus
+  const bonusDone=u.dailyBonus===todayKey();
+  document.getElementById('bonusDone').style.display=bonusDone?'block':'none';
+  document.getElementById('bonusStatus').textContent=bonusDone?'Claimed today':'Available now!';
+  const bonusBtn=document.getElementById('bonusClaimBtn');
+  if(bonusBtn){bonusBtn.disabled=bonusDone;bonusBtn.textContent=bonusDone?'✓ Already Claimed':'Claim Daily Bonus';}
+  // Spin
+  const sl=getSpinsLeft();
+  document.getElementById('spinStatus').textContent=sl>0?`${sl} spins left!`:'All spins used!';
+  const spinCountHome=document.getElementById('spinCountHome');
+  if(spinCountHome)spinCountHome.textContent=`${sl} left`;
+  const spinsLeftTxt=document.getElementById('spinsLeftTxt');
+  if(spinsLeftTxt)spinsLeftTxt.textContent=sl;
+  const spinBtn2=document.getElementById('spinBtn');
+  if(spinBtn2)spinBtn2.disabled=sl<=0;
+  // Social
+  document.getElementById('socialDone').style.display=u.socialDone?'block':'none';
+  // Referral
+  document.getElementById('refCodeDisplay').textContent=u.refCode||'----';
+  const totalRefs=(u.refs||[]).length;
+  const activeRefs=(u.refs||[]).filter(r=>r.active).length;
+  document.getElementById('refTotal').textContent=totalRefs;
+  document.getElementById('refPts').textContent=activeRefs*30+' pts';
+  document.getElementById('refPending').textContent=(totalRefs-activeRefs);
+  // Transactions
+  const txList=document.getElementById('txList');
+  if(txList){
+    if(!u.txs||u.txs.length===0){
+      txList.innerHTML='<div style="color:var(--text-muted);font-size:.86rem;text-align:center;padding:24px">No transactions yet</div>';
+    }else{
+      txList.innerHTML=u.txs.map(t=>`
+        <div style="background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:13px 15px;display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-size:.86rem;font-weight:600">${t.desc}</div><div style="font-size:.73rem;color:var(--text-muted);margin-top:2px">${t.date}</div></div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;color:${t.type==='earn'?'#0fba81':'#f4506a'}">${t.type==='earn'?'+':'-'}${t.pts}</div>
+        </div>`).join('');
+    }
+  }
+  updateTasksPage();
+}
+
+let animTimers={};
+function animateNumber(id,target){
+  const el=document.getElementById(id);if(!el)return;
+  const current=parseInt(el.textContent.replace(/,/g,''))||0;
+  if(current===target){el.textContent=target.toLocaleString();return;}
+  clearInterval(animTimers[id]);
+  const diff=target-current;const steps=20;let step=0;
+  animTimers[id]=setInterval(()=>{
+    step++;const val=Math.round(current+(diff*(step/steps)));
+    el.textContent=val.toLocaleString();
+    if(step>=steps){clearInterval(animTimers[id]);el.textContent=target.toLocaleString();}
+  },16);
+}
+
+function updateTasksPage(){
+  const u=currentUserData;if(!u)return;
+  const container=document.getElementById('tasksListView');if(!container)return;
+  const today=todayKey();const sl=getSpinsLeft();
+  const tasks=[
+    {name:'Daily Bonus',pts:10,done:u.dailyBonus===today,action:"openModal('bonusModal')",icon:'⏰',color:'ic-emerald'},
+    {name:`Spin Wheel (×${MAX_SPINS})`,pts:'5–50',done:sl<=0,action:"openModal('spinModal')",icon:'🎡',color:'ic-amber',note:`${sl} spins left`},
+    {name:'Quiz: Pakistan',pts:40,done:!!(u.quizDone||{})['pakistan']&&(u.quizDone||{})['pakistan']===today,action:"startQuiz('pakistan')",icon:'🇵🇰',color:'ic-blue'},
+    {name:'Quiz: Maths',pts:40,done:!!(u.quizDone||{})['maths']&&(u.quizDone||{})['maths']===today,action:"startQuiz('maths')",icon:'🧮',color:'ic-purple'},
+    {name:'Quiz: Science',pts:40,done:!!(u.quizDone||{})['science']&&(u.quizDone||{})['science']===today,action:"startQuiz('science')",icon:'🔬',color:'ic-rose'},
+    {name:'WhatsApp Channel',pts:10,done:u.socialDone,action:"openModal('socialModal')",icon:'💬',color:'ic-blue',oneTime:true},
+  ];
+  container.innerHTML=tasks.map(t=>`
+    <div class="task-card full" style="margin-bottom:10px;cursor:pointer" onclick="${t.action}">
+      <div class="task-card-icon ${t.color}">${t.icon}</div>
+      <div style="flex:1">
+        <div class="task-card-title">${t.name}</div>
+        <div class="task-card-pts">+${t.pts} Points ${t.oneTime?'(one-time)':''}</div>
+        ${t.note?`<div class="task-card-status">${t.note}</div>`:''}
+      </div>
+      ${t.done?'<div class="done-badge" style="position:static">✓ Done</div>':'<div style="font-size:.75rem;color:var(--accent-blue);font-weight:700">Claim →</div>'}
+    </div>`).join('');
+}
+
+// ════ NAVIGATION ════
+window.goTo = function(page){
+  ['home','tasks','wallet','profile','reward'].forEach(p=>{
+    document.getElementById(p+'Page').classList.toggle('active',p===page);
+    const nav=document.getElementById('nav-'+p);
+    if(nav)nav.classList.toggle('active',p===page);
+  });
+  if(page==='wallet'||page==='profile')updateUI();
+  if(page==='reward')updateRewardPage();
+}
+
+// ════ MODALS ════
+window.openModal = function(id,skipCats){
+  document.getElementById(id).classList.add('open');
+  if(id==='spinModal'){initWheelCanvas();updateUI();}
+  if(id==='quizModal'&&!skipCats)showQuizCats();
+  if(id==='socialModal')updateSocialModal();
+  if(id==='bonusModal'){updateBonusTimer();updateUI();}
+}
+window.closeModal = function(id){
+  document.getElementById(id).classList.remove('open');
+  if(id==='quizModal'){
+    document.getElementById('quizCatView').style.display='block';
+    document.getElementById('quizPlayView').style.display='none';
+  }
+}
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.target===el)closeModal(el.id);});
+});
+
+// ════ DAILY BONUS ════
+window.claimBonus = async function(){
+  const u=currentUserData;
+  if(u.dailyBonus===todayKey()){showToast('Already claimed today!',true);return;}
+  await saveUserData({dailyBonus:todayKey()});
+  await addPoints(10,'Daily Bonus');
+  showToast('🎉 +10 Points! Daily bonus claimed!');
+  launchConfetti();
+  checkReferralActivation();
+}
+
+// ════ SPIN WHEEL ════
+const SPIN_PRIZES=[
+  {label:'+5',pts:5,color:'#1a2f4a'},{label:'+10',pts:10,color:'#1a3528'},
+  {label:'+5',pts:5,color:'#2e1a4a'},{label:'+15',pts:15,color:'#4a2e1a'},
+  {label:'+5',pts:5,color:'#1a2f4a'},{label:'+20',pts:20,color:'#1a3528'},
+  {label:'+5',pts:5,color:'#2e1a4a'},{label:'+50',pts:50,color:'#4a1a1a'},
+];
+let wheelAngle=0,isSpinning=false;
+
+window.initWheelCanvas = function(){
+  const canvas=document.getElementById('wheelCanvas');if(!canvas)return;
+  drawWheel(canvas.getContext('2d'),wheelAngle);
+}
+
+function drawWheel(ctx,angle){
+  const cx=145,cy=145,r=132;const slice=(2*Math.PI)/SPIN_PRIZES.length;
+  ctx.clearRect(0,0,290,290);
+  const grad=ctx.createRadialGradient(cx,cy,r-5,cx,cy,r+8);
+  grad.addColorStop(0,'rgba(79,142,247,0.6)');grad.addColorStop(1,'rgba(79,142,247,0)');
+  ctx.beginPath();ctx.arc(cx,cy,r+8,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
+  SPIN_PRIZES.forEach((p,i)=>{
+    const start=angle+i*slice,end=start+slice;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();
+    ctx.fillStyle=p.color;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.07)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(start+slice/2);
+    ctx.textAlign='right';ctx.fillStyle='#ffffff';
+    ctx.font='bold 15px Syne,sans-serif';ctx.shadowBlur=4;ctx.shadowColor='rgba(255,255,255,0.4)';
+    ctx.fillText(p.label,r-12,6);ctx.restore();
+  });
+  const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,24);
+  cg.addColorStop(0,'#4f8ef7');cg.addColorStop(1,'#1d4ed8');
+  ctx.beginPath();ctx.arc(cx,cy,24,0,Math.PI*2);ctx.fillStyle=cg;ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('⚡',cx,cy+5);
+}
+
+window.doSpin = async function(){
+  if(getSpinsLeft()<=0){showToast('No spins left today! Come back after midnight.',true);return;}
+  if(isSpinning)return;
+  isSpinning=true;
+  document.getElementById('spinBtn').disabled=true;
+  document.getElementById('spinResult').textContent='';
+  const canvas=document.getElementById('wheelCanvas');const ctx=canvas.getContext('2d');
+  const prizeIdx=Math.floor(Math.random()*SPIN_PRIZES.length);
+  const slice=(2*Math.PI)/SPIN_PRIZES.length;
+  const extraSpins=5+Math.random()*3;
+  const targetAngle=(Math.PI*2*extraSpins)+(2*Math.PI-prizeIdx*slice-slice/2);
+  const startAngle=wheelAngle;const duration=4200;const start=performance.now();
+  function easeOut(t){return 1-Math.pow(1-t,4);}
+  function animate(now){
+    const elapsed=now-start,t=Math.min(elapsed/duration,1);
+    wheelAngle=startAngle+targetAngle*easeOut(t);
+    drawWheel(ctx,wheelAngle);
+    if(t<1){requestAnimationFrame(animate);}
+    else{
+      wheelAngle=wheelAngle%(Math.PI*2);isSpinning=false;
+      const pts=SPIN_PRIZES[prizeIdx].pts;
+      useOneSpin().then(()=>{
+        addPoints(pts,'Spin Wheel');
+        document.getElementById('spinResult').textContent=`🎉 You won ${pts} points!`;
+        const sl=getSpinsLeft();
+        document.getElementById('spinsLeftTxt').textContent=sl;
+        document.getElementById('spinBtn').disabled=sl<=0;
+        showToast(`🎡 +${pts} Points from Spin! ${sl} spins left.`);
+        if(pts>=20)launchConfetti();
+        checkReferralActivation();
+      });
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+// ════ QUIZ ════
+const ALL_QUESTIONS={
+  pakistan:[
+    [{q:'What is the capital of Pakistan?',opts:['Lahore','Karachi','Islamabad','Peshawar'],ans:2},{q:'In which year did Pakistan gain independence?',opts:['1945','1947','1948','1950'],ans:1},{q:'Who was the founder of Pakistan?',opts:['Liaquat Ali Khan','Allama Iqbal','Quaid-e-Azam M.A. Jinnah','Benazir Bhutto'],ans:2},{q:'What is the national language of Pakistan?',opts:['Punjabi','Sindhi','Urdu','Pashto'],ans:2},{q:'Which is the longest river in Pakistan?',opts:['Chenab','Jhelum','Indus','Ravi'],ans:2}],
+    [{q:"What is Pakistan's national animal?",opts:['Snow Leopard','Markhor','Lion','Tiger'],ans:1},{q:'Which is the highest mountain in Pakistan?',opts:['Nanga Parbat','Broad Peak','K2','Rakaposhi'],ans:2},{q:'What is the currency of Pakistan?',opts:['Rupee','Taka','Dirham','Riyal'],ans:0},{q:'When was the Constitution of Pakistan adopted?',opts:['1956','1962','1973','1985'],ans:2},{q:'Which city is known as the City of Lights?',opts:['Lahore','Islamabad','Karachi','Faisalabad'],ans:2}],
+    [{q:"What is Pakistan's national flower?",opts:['Rose','Jasmine','Tulip','Sunflower'],ans:1},{q:'Who was the first Prime Minister of Pakistan?',opts:['Ayub Khan','Liaquat Ali Khan','Zulfikar Ali Bhutto','Iskander Mirza'],ans:1},{q:"In which year was Pakistan's first nuclear test?",opts:['1995','1996','1997','1998'],ans:3},{q:'Which province is famous for the Mohenjo-daro ruins?',opts:['Punjab','Sindh','KPK','Balochistan'],ans:1},{q:'What is the area of Pakistan in sq km (approx)?',opts:['596,095','781,000','880,000','456,000'],ans:0}],
+  ],
+  maths:[
+    [{q:'What is 15 × 8?',opts:['110','120','125','130'],ans:1},{q:'What is π to 2 decimal places?',opts:['3.12','3.14','3.16','3.18'],ans:1},{q:'√144 = ?',opts:['11','12','13','14'],ans:1},{q:'If x² = 64, x = ?',opts:['6','7','8','9'],ans:2},{q:'25% of 200 = ?',opts:['40','45','50','55'],ans:2}],
+    [{q:'What is 18 × 7?',opts:['116','126','136','146'],ans:1},{q:'What is 2³?',opts:['6','8','10','12'],ans:1},{q:'√256 = ?',opts:['14','15','16','17'],ans:2},{q:'What is 40% of 150?',opts:['55','60','65','70'],ans:1},{q:'What is 13² ?',opts:['156','169','172','185'],ans:1}],
+    [{q:'What is 24 × 6?',opts:['134','144','154','164'],ans:1},{q:'2⁵ = ?',opts:['16','32','48','64'],ans:1},{q:'√625 = ?',opts:['23','24','25','26'],ans:2},{q:'60% of 300 = ?',opts:['160','170','180','190'],ans:2},{q:'What is 11³?',opts:['1111','1221','1331','1441'],ans:2}],
+  ],
+  science:[
+    [{q:'Chemical symbol for water?',opts:['WO','HO','H₂O','H₂O₂'],ans:2},{q:'Planet closest to the Sun?',opts:['Venus','Earth','Mars','Mercury'],ans:3},{q:'Speed of light (approx)?',opts:['300,000 km/s','150,000 km/s','500,000 km/s','200,000 km/s'],ans:0},{q:'Bones in adult human body?',opts:['196','206','216','226'],ans:1},{q:'Plants absorb ___ during photosynthesis?',opts:['Oxygen','Nitrogen','Carbon Dioxide','Hydrogen'],ans:2}],
+    [{q:'What is the chemical symbol for Gold?',opts:['Go','Gd','Au','Ag'],ans:2},{q:'Which gas makes up most of the atmosphere?',opts:['Oxygen','Carbon Dioxide','Nitrogen','Argon'],ans:2},{q:'What is the powerhouse of the cell?',opts:['Nucleus','Ribosome','Mitochondria','Golgi Body'],ans:2},{q:'DNA stands for?',opts:['Deoxyribonucleic Acid','Diribonucleic Acid','Deoxynucleic Acid','Dioxynucleic Acid'],ans:0},{q:'How many chambers does the human heart have?',opts:['2','3','4','5'],ans:2}],
+    [{q:'What is the chemical formula for salt?',opts:['NaCl','KCl','CaCl','MgCl'],ans:0},{q:'Which planet has the most moons?',opts:['Jupiter','Saturn','Uranus','Neptune'],ans:1},{q:'Boiling point of water in Celsius?',opts:['90°','95°','100°','105°'],ans:2},{q:'Largest organ in the human body?',opts:['Liver','Brain','Lungs','Skin'],ans:3},{q:'What type of energy does the sun produce?',opts:['Nuclear','Chemical','Kinetic','Potential'],ans:0}],
+  ],
+};
+function getQuestionSet(cat){
+  const dayOfYear=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/(1000*60*60*24));
+  return ALL_QUESTIONS[cat][dayOfYear%ALL_QUESTIONS[cat].length];
+}
+let quizState={cat:null,qIdx:0,answered:false,score:0};
+
+function showQuizCats(){
+  const u=currentUserData;const today=todayKey();
+  const cats=[
+    {key:'pakistan',label:'Pakistan GK 🇵🇰',bg:'rgba(79,142,247,0.12)',color:'#4f8ef7'},
+    {key:'maths',label:'Mathematics 🧮',bg:'rgba(155,110,247,0.12)',color:'#9b6ef7'},
+    {key:'science',label:'Science 🔬',bg:'rgba(244,80,106,0.12)',color:'#f4506a'},
+  ];
+  const completedCount=cats.filter(c=>u.quizDone&&u.quizDone[c.key]===today).length;
+  document.getElementById('quizCatsList').innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 14px;background:rgba(255,255,255,0.04);border-radius:var(--radius-sm)">
+      <div style="font-size:.8rem;color:var(--text-muted);flex:1">${completedCount}/3 categories complete</div>
+      <div style="display:flex;gap:5px">${cats.map(c=>{const d=u.quizDone&&u.quizDone[c.key]===today;return`<div style="width:12px;height:12px;border-radius:50%;background:${d?'#0fba81':'rgba(255,255,255,0.12)'}"></div>`;}).join('')}</div>
+    </div>`+cats.map(c=>{
+    const done=u.quizDone&&u.quizDone[c.key]===today;
+    const icon=c.label.split(' ').pop();const name=c.label.split(' ').slice(0,-1).join(' ');
+    return`<button class="quiz-cat-btn ${done?'done':''}" onclick="${done?'':` startQuiz('${c.key}')`}">
+      <div class="qz-icon" style="background:${c.bg};color:${c.color}">${icon}</div>
+      <div style="flex:1;text-align:left"><div>${name}</div><div style="font-size:.73rem;color:var(--text-muted);font-weight:400;margin-top:2px">${done?'✓ Completed':'5 questions · 40 pts'}</div></div>
+      ${done?'<div class="done-badge" style="position:static">✓</div>':'<div style="color:var(--accent-blue);font-size:.78rem;font-weight:700">Start →</div>'}
+    </button>`;}).join('');
+  const claimArea=document.getElementById('quizClaimArea');
+  const allDone=completedCount===3;const alreadyClaimed=u.quizAllClaimed===today;
+  if(allDone&&!alreadyClaimed){claimArea.innerHTML='<button class="bonus-claim-btn" onclick="claimAllQuiz()">🎉 Claim All Quiz Rewards</button>';claimArea.style.display='block';}
+  else if(allDone&&alreadyClaimed){claimArea.innerHTML='<div style="text-align:center;padding:12px;color:#0fba81;font-weight:700">✅ All quiz rewards claimed today!</div>';claimArea.style.display='block';}
+  else claimArea.style.display='none';
+}
+
+window.startQuiz = function(cat){
+  const u=currentUserData;
+  if(u.quizDone&&u.quizDone[cat]===todayKey()){showToast('Already completed this quiz today!',true);return;}
+  quizState={cat,qIdx:0,answered:false,score:0};
+  openModal('quizModal',true);
+  document.getElementById('quizPlayView').innerHTML=`
+    <div class="modal-title" id="quizPlayTitle">Quiz</div>
+    <div class="quiz-progress" id="quizProgressBar"></div>
+    <div class="quiz-question" id="quizQuestion"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback" style="display:none"></div>
+    <button class="btn-next" id="quizNextBtn" onclick="nextQuestion()">Next →</button>`;
+  document.getElementById('quizCatView').style.display='none';
+  document.getElementById('quizPlayView').style.display='block';
+  const labels={pakistan:'🇵🇰 Pakistan GK',maths:'🧮 Mathematics',science:'🔬 Science'};
+  document.getElementById('quizPlayTitle').textContent=labels[cat];
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const{cat,qIdx}=quizState;const questions=getQuestionSet(cat);const q=questions[qIdx];const total=questions.length;
+  let dots='';
+  for(let i=0;i<total;i++){const cls=i<qIdx?'done':i===qIdx?'active':'';dots+=`<div class="quiz-progress-dot ${cls}"></div>`;}
+  document.getElementById('quizProgressBar').innerHTML=dots;
+  document.getElementById('quizQuestion').textContent=`Q${qIdx+1}. ${q.q}`;
+  document.getElementById('quizOptions').innerHTML=q.opts.map((opt,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})">${opt}</button>`).join('');
+  document.getElementById('quizFeedback').style.display='none';
+  document.getElementById('quizNextBtn').classList.remove('show');
+  quizState.answered=false;
+}
+
+window.answerQuiz = function(chosen){
+  if(quizState.answered)return;
+  quizState.answered=true;
+  const questions=getQuestionSet(quizState.cat);const q=questions[quizState.qIdx];
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach(o=>o.disabled=true);
+  const correct=chosen===q.ans;
+  opts[chosen].classList.add(correct?'correct':'wrong');
+  if(!correct)opts[q.ans].classList.add('correct');
+  if(correct)quizState.score++;
+  const fb=document.getElementById('quizFeedback');fb.style.display='block';
+  fb.className='quiz-feedback '+(correct?'correct':'wrong');
+  fb.textContent=correct?'✓ Correct! +8 points':`✗ Wrong! Answer: ${q.opts[q.ans]}`;
+  document.getElementById('quizNextBtn').classList.add('show');
+  document.getElementById('quizNextBtn').textContent=quizState.qIdx<questions.length-1?'Next Question →':'Finish Quiz ✓';
+}
+
+window.nextQuestion = function(){
+  quizState.qIdx++;
+  const questions=getQuestionSet(quizState.cat);
+  if(quizState.qIdx>=questions.length){finishQuiz();return;}
+  renderQuestion();
+}
+
+async function finishQuiz(){
+  const u=currentUserData;const pts=quizState.score*8;
+  const quizDone = Object.assign({},u.quizDone||{});
+  quizDone[quizState.cat]=todayKey();
+  const quizPending = Object.assign({},u.quizPending||{});
+  quizPending[quizState.cat]=pts;
+  await saveUserData({quizDone, quizPending});
+  const remaining=['pakistan','maths','science'].filter(c=>!quizDone[c]||quizDone[c]!==todayKey());
+  const allDone=remaining.length===0;
+  showToast(allDone?'🧠 All 3 done! Go back & claim your points!':`🧠 Quiz done! ${remaining.length} category left`);
+  if(quizState.score>=3)launchConfetti();
+  document.getElementById('quizPlayView').innerHTML=`
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:3rem;margin-bottom:12px">${quizState.score>=4?'🏆':quizState.score>=2?'👍':'😅'}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:8px">${quizState.score}/5 Correct</div>
+      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,#4f8ef7,#0fba81);-webkit-background-clip:text;-webkit-text-fill-color:transparent">+${pts} pts</div>
+      <div style="font-size:.8rem;color:var(--text-muted);margin-top:8px;padding:0 10px">${allDone?'All 3 complete! Tap below to claim.':'Complete remaining categories first.'}</div>
+      <button class="btn-primary" style="margin-top:22px" onclick="backToQuizCats()">${allDone?'🎉 Go Claim Rewards':'← Back to Categories'}</button>
+    </div>`;
+}
+
+window.backToQuizCats = function(){
+  document.getElementById('quizPlayView').style.display='none';
+  document.getElementById('quizCatView').style.display='block';
+  showQuizCats();
+}
+
+window.claimAllQuiz = async function(){
+  const u=currentUserData;const today=todayKey();
+  const cats=['pakistan','maths','science'];
+  if(!cats.every(c=>u.quizDone&&u.quizDone[c]===today)){showToast('Complete all 3 quiz categories first!',true);return;}
+  if(u.quizAllClaimed===today){showToast('Already claimed today!',true);return;}
+  const totalPts=cats.reduce((sum,c)=>sum+(u.quizPending&&u.quizPending[c]?u.quizPending[c]:0),0);
+  await saveUserData({quizAllClaimed:today});
+  await addPoints(totalPts,'Quiz Reward (All 3 Categories)');
+  showToast(`🏆 +${totalPts} Points! All quiz rewards claimed!`);
+  launchConfetti();showQuizCats();
+}
+
+// ════ REWARD TASK ════
+let REWARD_LINK = '';   // Firebase appSettings se load hoga
+let WA_LINK = '';       // Firebase appSettings se load hoga
+const REWARD_HOURS=24;
+const REWARD_PTS=1000;
+let rewardTimerInterval=null;
+
+// App settings load karo Firebase se
+async function loadAppSettings(){
+  try{
+    const snap = await get(ref(db,'appSettings'));
+    if(snap.exists()){
+      const s = snap.val();
+      if(s.rewardLink) REWARD_LINK = s.rewardLink;
+      if(s.waLink) WA_LINK = s.waLink;
+    }
+  }catch(e){ console.log('Settings load error',e); }
+}
+
+window.updateRewardPage = function(){
+  const u=currentUserData;const area=document.getElementById('rewardTaskArea');if(!area)return;
+  if(!u.rewardTask)u.rewardTask={phase:'start'};
+  const rt=u.rewardTask;clearInterval(rewardTimerInterval);
+  if(rt.phase==='approved'){
+    area.innerHTML=`<div class="reward-status-box"><div style="font-size:2.5rem;margin-bottom:8px">✅</div><div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:#0fba81">Reward Approved!</div><div style="font-size:.82rem;color:var(--text-muted);margin-top:6px">Admin verified your screenshot. 1,000 points have been added.</div></div>`;return;
+  }
+  if(rt.phase==='rejected'){
+    area.innerHTML=`<div class="reward-status-box" style="border-color:rgba(244,80,106,0.3);background:rgba(244,80,106,0.05)"><div style="font-size:2.5rem;margin-bottom:8px">❌</div><div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:#f4506a">Reward Rejected</div><div style="font-size:.82rem;color:var(--text-muted);margin-top:6px">${rt.rejectReason||'Admin could not verify your screenshot.'}</div><button class="btn-reward" style="margin-top:14px;font-size:.85rem;padding:11px" onclick="resetRewardTask()">Try Again</button></div>`;return;
+  }
+  if(rt.phase==='pending'){
+    area.innerHTML=`<div class="reward-status-box"><div style="font-size:2.5rem;margin-bottom:8px">⏳</div><div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:#f7a94f">Waiting for Admin Review</div><div style="font-size:.82rem;color:var(--text-muted);margin-top:6px;line-height:1.6">Your screenshot has been submitted.<br>Admin will review soon.</div>${rt.screenshotData?`<div style="margin-top:12px"><img src="${rt.screenshotData}" style="width:100%;border-radius:10px;border:1px solid var(--glass-border)"></div>`:''}</div>`;return;
+  }
+  if(rt.phase==='upload'){
+    area.innerHTML=`<div class="reward-status-box" style="border-color:rgba(15,186,129,0.3);background:rgba(15,186,129,0.05)"><div style="font-size:2rem;margin-bottom:6px">🎉</div><div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:#0fba81">24 Hours Complete!</div><div style="font-size:.82rem;color:var(--text-muted);margin-top:6px;margin-bottom:16px">Upload screenshot showing WhatsApp is attached.</div><label style="display:block;width:100%;padding:14px;border:2px dashed rgba(79,142,247,0.4);border-radius:var(--radius-sm);text-align:center;cursor:pointer;color:var(--accent-blue);font-size:.88rem;font-weight:600" for="screenshotInput">📸 Tap to Upload Screenshot</label><input type="file" id="screenshotInput" accept="image/*" style="display:none" onchange="previewScreenshot(event)"><div id="screenshotPreview" style="margin-top:12px"></div><button class="btn-reward" id="submitScreenshotBtn" style="display:none;margin-top:12px" onclick="submitScreenshot()">📨 Submit for Admin Review</button></div>`;return;
+  }
+  if(rt.phase==='timer'){
+    const elapsed=Date.now()-rt.timerStart;const totalMs=REWARD_HOURS*3600000;const remaining=Math.max(0,totalMs-elapsed);
+    if(remaining===0){saveUserData({rewardTask:{phase:'upload'}});updateRewardPage();return;}
+    const h=Math.floor(remaining/3600000);const m=Math.floor((remaining%3600000)/60000);const s=Math.floor((remaining%60000)/1000);
+    const pct=Math.min(((elapsed/totalMs)*100),100).toFixed(1);
+    area.innerHTML=`<div class="reward-status-box"><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.8px;font-weight:700">⏱ Time Remaining</div><div class="reward-countdown">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</div><div style="margin-top:12px;background:rgba(255,255,255,0.06);height:7px;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f7a94f,#9b6ef7);border-radius:99px"></div></div><div style="font-size:.73rem;color:var(--text-muted);margin-top:7px">${pct}% complete · Keep WhatsApp attached!</div></div>`;
+    rewardTimerInterval=setInterval(()=>{if(document.getElementById('rewardPage').classList.contains('active'))updateRewardPage();else clearInterval(rewardTimerInterval);},1000);
+    return;
+  }
+  if(rt.phase==='linked'){
+    area.innerHTML=`<div style="background:rgba(79,142,247,0.07);border:1px solid rgba(79,142,247,0.2);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px;font-size:.83rem;color:var(--text-secondary);line-height:1.6">🌐 Partner website opened!<br>Now <b style="color:var(--text-primary)">create your account</b> and <b style="color:#f7a94f">attach your WhatsApp</b>.</div><button class="btn-reward" style="background:linear-gradient(135deg,#0fba81,#059669)" onclick="startRewardTimer()">✅ I've attached WhatsApp — Start 24hr Timer</button>`;return;
+  }
+  area.innerHTML=`<button class="btn-reward" onclick="openRewardLink()">🔗 Open Partner Website</button>`;
+}
+
+window.openRewardLink = async function(){
+  if(!REWARD_LINK){ showToast('Link abhi set nahi — Admin se contact karo!',true); return; }
+  window.open(REWARD_LINK,'_blank');
+  await saveUserData({rewardTask:{phase:'linked'}});
+  updateRewardPage();
+}
+window.startRewardTimer = async function(){
+  await saveUserData({rewardTask:{phase:'timer',timerStart:Date.now()}});
+  showToast('⏱ 24-hour timer started!');updateRewardPage();
+}
+window.previewScreenshot = function(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const data=ev.target.result;
+    document.getElementById('screenshotPreview').innerHTML=`<img src="${data}" style="width:100%;border-radius:10px;border:1px solid var(--glass-border);margin-top:4px"><div style="font-size:.73rem;color:#0fba81;text-align:center;margin-top:6px">✓ Screenshot selected</div>`;
+    const btn=document.getElementById('submitScreenshotBtn');
+    if(btn){btn.style.display='block';btn.dataset.imgData=data;}
+  };
+  reader.readAsDataURL(file);
+}
+window.submitScreenshot = async function(){
+  const btn=document.getElementById('submitScreenshotBtn');
+  const imgData=btn&&btn.dataset.imgData;
+  if(!imgData){showToast('Please select a screenshot first!',true);return;}
+  const u=currentUserData;
+  const task={phase:'pending',screenshotData:imgData,submittedAt:new Date().toLocaleDateString('en-PK'),userEmail:u.email,userName:u.name};
+  await saveUserData({rewardTask:task});
+  // Also save to admin submissions
+  await set(ref(db,'submissions/'+currentUserId), {...task, uid:currentUserId});
+  showToast('📨 Screenshot submitted! Admin will review soon.');updateRewardPage();
+}
+window.resetRewardTask = async function(){
+  await saveUserData({rewardTask:{phase:'start'}});updateRewardPage();
+}
+
+// ════ SOCIAL ════
+window.updateSocialModal = function(){
+  const u=currentUserData;
+  document.getElementById('waJoinBtn').style.display=u.socialDone?'none':'flex';
+  document.getElementById('waClaimBtn').style.display='none';
+  document.getElementById('waDoneMsg').style.display=u.socialDone?'block':'none';
+}
+window.joinWhatsApp = function(){
+  const link = WA_LINK || 'https://wa.me/';
+  if(!WA_LINK){ showToast('WhatsApp link abhi set nahi — Admin se contact karo!',true); return; }
+  window.open(link,'_blank');
+  setTimeout(()=>{document.getElementById('waClaimBtn').style.display='block';},2000);
+}
+window.claimSocial = async function(){
+  const u=currentUserData;
+  if(u.socialDone){showToast('Already claimed!',true);return;}
+  await saveUserData({socialDone:true});
+  await addPoints(10,'WhatsApp Channel Join');
+  document.getElementById('waClaimBtn').style.display='none';
+  document.getElementById('waDoneMsg').style.display='block';
+  showToast('💬 +10 Points! WhatsApp bonus claimed!');checkReferralActivation();
+}
+
+// ════ REFERRAL ════
+async function checkReferralActivation(){
+  const u=currentUserData;
+  if(u.refBy&&!u.refActivated){
+    const today=todayKey();
+    const hasBonus=u.dailyBonus===today;const hasSpin=(u.spinsUsed||0)>0&&u.spinsDate===today;
+    const hasQuiz=u.quizDone&&Object.keys(u.quizDone).length>0;
+    if(hasBonus||hasSpin||hasQuiz){
+      await saveUserData({refActivated:true});
+      // Update referrer
+      const snap = await get(ref(db,'users/'+u.refBy));
+      if(snap.exists()){
+        const referrer=snap.val();
+        const refs=(referrer.refs||[]).map(r=>r.uid===currentUserId?{...r,active:true}:r);
+        const newPts=(referrer.points||0)+30;
+        const txs=referrer.txs||[];
+        txs.unshift({pts:30,desc:`Referral Bonus (${u.name})`,date:new Date().toLocaleDateString('en-PK'),type:'earn'});
+        await update(ref(db,'users/'+u.refBy),{refs,points:newPts,txs});
+      }
+    }
+  }
+}
+window.copyRefCode = function(){
+  const u=currentUserData;
+  navigator.clipboard.writeText(u.refCode).catch(()=>{});
+  showToast('📋 Referral code copied!');
+}
+
+// ════ WITHDRAWAL ════
+let selectedMethod='easypaisa';
+window.selectMethod = function(m){
+  selectedMethod=m;
+  document.getElementById('ep-btn').classList.toggle('active',m==='easypaisa');
+  document.getElementById('jc-btn').classList.toggle('active',m==='jazzcash');
+  calcWithdraw();
+}
+window.calcWithdraw = function(){
+  const pts=parseInt(document.getElementById('withdrawAmt').value)||0;
+  const blocks=Math.floor(pts/3000);const fee=blocks*100;const netPts=pts-fee;const pkr=(netPts/100)*10;
+  document.getElementById('calcPts').textContent=pts?pts.toLocaleString()+' pts':'—';
+  document.getElementById('calcFee').textContent=pts?`-${fee} pts`:'—';
+  document.getElementById('calcPKR').textContent=pts?netPts+' pts':'—';
+  document.getElementById('calcReceive').textContent=pts&&pts>=3000?`PKR ${pkr.toFixed(2)}`:'—';
+}
+window.doWithdraw = async function(){
+  const u=currentUserData;
+  const pts=parseInt(document.getElementById('withdrawAmt').value);
+  const num=document.getElementById('withdrawNum').value.trim();
+  if(!num){showToast('Enter your mobile number!',true);return;}
+  if(!pts||pts<3000){showToast('Minimum 3,000 points required!',true);return;}
+  if(pts>(u.points||0)){showToast('Insufficient points!',true);return;}
+  if(pts%3000!==0){showToast('Must be a multiple of 3,000!',true);return;}
+  const fee=(pts/3000)*100,netPts=pts-fee,pkr=(netPts/100)*10;
+  // Pehle Firebase withdrawals mein push karo to get wid
+  const wRef=await push(ref(db,'withdrawals'),{uid:currentUserId,name:u.name,email:u.email,pts,netPts,pkr:pkr.toFixed(2),method:selectedMethod,phone:num,status:'pending',date:new Date().toLocaleDateString('en-PK')});
+  const wid=wRef.key;
+  // txs mein wid aur status:'pending' save karo
+  const txs=u.txs||[];
+  txs.unshift({wid,pts,desc:`Withdrawal via ${selectedMethod==='easypaisa'?'EasyPaisa':'JazzCash'} (PKR ${pkr.toFixed(2)}) — ${num}`,date:new Date().toLocaleDateString('en-PK'),type:'withdraw',status:'pending'});
+  await saveUserData({points:(u.points||0)-pts,txs});
+  closeModal('withdrawModal');
+  showToast('⏳ Withdrawal submitted! Pending admin approval.');
+  document.getElementById('withdrawAmt').value='';document.getElementById('withdrawNum').value='';
+}
+
+// ════ WITHDRAW LIST ════
+function updateWithdrawList(myWithdrawals){
+  const el=document.getElementById('withdrawList');
+  if(!el) return;
+  if(!myWithdrawals||myWithdrawals.length===0){
+    el.innerHTML='<div style="color:var(--text-muted);font-size:.86rem;text-align:center;padding:18px 0">No withdrawal requests yet</div>';
+    return;
+  }
+  el.innerHTML=myWithdrawals.map(([wid,w])=>{
+    const isPending=w.status==='pending';
+    const badgeBg=isPending?'rgba(247,169,79,0.15)':'rgba(15,186,129,0.15)';
+    const badgeColor=isPending?'#f7a94f':'#0fba81';
+    const badgeText=isPending?'⏳ Pending':'✅ Complete';
+    const methodIcon=w.method==='easypaisa'?'💚':'🔴';
+    return `<div style="background:var(--bg-card);border:1px solid ${isPending?'rgba(247,169,79,0.25)':'rgba(15,186,129,0.25)'};border-radius:var(--radius-sm);padding:14px 15px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:.86rem;font-weight:700">${methodIcon} ${w.method==='easypaisa'?'EasyPaisa':'JazzCash'} — ${w.phone||''}</div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-top:3px">${w.date||''}</div>
+          <div style="margin-top:6px;display:inline-block;font-size:.65rem;font-weight:800;padding:3px 10px;border-radius:99px;background:${badgeBg};color:${badgeColor}">${badgeText}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:#f4506a">-${w.pts} pts</div>
+          <div style="font-size:.8rem;font-weight:700;color:#0fba81;margin-top:2px">PKR ${w.pkr}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════ TOAST ════
+let toastTimer;
+window.showToast = function(msg,isError=false){
+  const toast=document.getElementById('toast');clearTimeout(toastTimer);
+  toast.className='toast'+(isError?' error':'');
+  document.getElementById('toastIcon').textContent=isError?'✕':'✓';
+  document.getElementById('toastMsg').textContent=msg;
+  requestAnimationFrame(()=>toast.classList.add('show'));
+  toastTimer=setTimeout(()=>toast.classList.remove('show'),3000);
+}
+
+// ════ CONFETTI ════
+window.launchConfetti = function(){
+  const colors=['#4f8ef7','#0fba81','#f7a94f','#f4506a','#9b6ef7','#ffffff'];
+  for(let i=0;i<30;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='confetti-piece';
+      const size=Math.random()*8+5;
+      el.style.cssText=`left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${size}px;height:${size}px;border-radius:${Math.random()>0.5?'50%':'2px'};animation:confettiFall 2.5s ease-in forwards;position:fixed;top:-10px;z-index:9999;pointer-events:none;`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),2600);
+    },i*60);
+  }
+}
+</script>
+</body>
+</html>
